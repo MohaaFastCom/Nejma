@@ -1,0 +1,78 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nejma, scanner halal</title>
+<meta name="theme-color" content="#2430a8"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Reem+Kufi:wght@700&display=swap">
+<style>
+body{margin:0;background:#2430a8;color:#fff;font:16px/1.45 Figtree,system-ui,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 40px}
+h1,h2,.scan{font-family:'Reem Kufi',sans-serif}
+header{display:flex;justify-content:space-between;align-items:center}h1{margin:0}
+h2{font-size:44px;line-height:1.05;margin:24px 0}
+button,input[type=text]{font:600 16px Figtree,sans-serif;border:0;border-radius:4px 18px;padding:14px;width:100%;box-sizing:border-box;margin-top:8px;color:#12143a}
+button{background:#ffb51b;cursor:pointer}header button{width:auto;margin:0}
+.scan{display:grid;place-content:center;width:230px;height:230px;margin:0 auto 16px;background:#ffb51b;color:#12143a;font-size:32px;cursor:pointer;clip-path:polygon(50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%,100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%)}
+#file{position:absolute;opacity:0;width:1px}#file:focus-visible+label{background:#fff}
+#res div{background:#fff;color:#12143a;border-radius:4px 24px;padding:18px;margin-top:16px}
+#res .halal{background:#0a7352;color:#fff}#res .haram{background:#b81d3b;color:#fff}#res .douteux{background:#ffb51b}
+#res b{font:700 40px 'Reem Kufi',sans-serif;display:block}
+a{color:#fff}footer{margin-top:32px;font-size:13px}#g{display:flex;justify-content:center;margin:16px 0}[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>✴ nejma</h1><button id="quota" hidden></button></header>
+<h2>Lis avant<br>de goûter.</h2>
+<p id="intro">Connecte-toi : 5 scans gratuits par mois.</p><div id="g"></div>
+<section id="app" hidden>
+<input type="file" id="file" accept="image/*" capture="environment"><label class="scan" for="file">Scanner</label>
+<p>Produit, code-barres ou ingrédients</p>
+<input type="text" id="txt" aria-label="Produit ou ingrédient" placeholder="Ou tape : Red Bull, E471…"><button id="go">Vérifier</button>
+</section>
+<p id="status" role="status"></p><section id="res" aria-live="polite"></section>
+<section id="pay" hidden><h2>Plus de scans</h2><button data-p="50">50 scans : 12,99 € / mois</button><button data-p="100">100 scans : 19,80 € / mois</button><p>Renouvelé chaque mois, résiliable à tout moment.</p></section>
+<footer>Ce n’est pas une certification halal. En cas de doute, demande à une personne de science.<br>Tes photos sont analysées par l’IA Claude (Anthropic). Données produit : Open Food Facts. <a href="/confidentialite.html">Confidentialité</a><br>Pour l’installer : « Ajouter à l’écran d’accueil ».</footer>
+<div id="reader" hidden></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://accounts.google.com/gsi/client"></script>
+<script>
+const $=id=>document.getElementById(id);
+const api=(a,body)=>fetch('/api/nejma?a='+a,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+let paid=false,busy=false;
+async function me(){
+  const d=await (await api('me')).json();
+  if(d.email){paid=d.paid;$('app').hidden=$('quota').hidden=false;$('intro').hidden=$('g').hidden=true;$('quota').textContent=d.restant+' scans';return}
+  google.accounts.id.initialize({client_id:d.clientId,callback:async r=>{if((await api('login',{token:r.credential})).ok)me()}});
+  google.accounts.id.renderButton($('g'),{theme:'outline',size:'large'});
+}
+function show(r){
+  const add=(p,t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.className=c;p.append(e);return e};
+  $('res').replaceChildren();
+  const v=add($('res'),'div','',r.verdict);add(v,'small',r.produit);add(v,'b',r.verdict==='illisible'?'Non reconnu':r.verdict.toUpperCase());add(v,'p',r.raison);
+  (r.alertes||[]).forEach(a=>add($('res'),'div',a.nom+' : '+a.pourquoi));
+  if(r.ingredients)add($('res'),'div','Ingrédients analysés : '+r.ingredients);
+}
+async function scan(make){
+  if(busy)return;busy=true;$('status').textContent='Analyse en cours…';$('res').replaceChildren();$('pay').hidden=true;
+  try{
+    const {body,fallback}=await make();
+    let r=await api('scan',body);
+    if(r.status===404&&fallback)r=await api('scan',fallback);
+    if(r.status===402){$('pay').hidden=false;$('status').textContent='Tu as utilisé tous tes scans.';return}
+    if(r.status===401){location.reload();return}
+    if(!r.ok)throw 0;
+    show(await r.json());$('status').textContent='';await me();
+  }catch(e){$('status').textContent='Ça n’a pas marché. Réessaie.'}finally{busy=false}
+}
+async function fromPhoto(f){
+  const img=await createImageBitmap(f),s=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const body={image:c.toDataURL('image/jpeg',.75).split(',')[1]};
+  try{const code=await new Html5Qrcode('reader').scanFile(f,false);if(/^\d{8,14}$/.test(code))return{body:{barcode:code},fallback:body}}catch(e){}
+  return{body};
+}
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scan(()=>fromPhoto(f))};
+$('go').onclick=()=>{const t=$('txt').value.trim();if(t)scan(async()=>({body:{text:t}}))};
+async function checkout(pack){const r=await api('checkout',{pack});if(r.ok)location.href=(await r.json()).url;else $('status').textContent='Paiement pas encore activé.'}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>checkout(+b.dataset.p));
+$('quota').onclick=()=>{if(paid)checkout();else $('pay').hidden=!$('pay').hidden};
+addEventListener('load',me);
+</script></body></html>
