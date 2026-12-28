@@ -1,1 +1,1 @@
-{"type":"module","engines":{"node":"24.x"},"dependencies":{"@anthropic-ai/sdk":"*","@upstash/redis":"*","google-auth-library":"*","stripe":"*"}}
+{"type":"module","engines":{"node":"24.x"},"dependencies":{"@google/genai":"*","@upstash/redis":"*","stripe":"*"}}
