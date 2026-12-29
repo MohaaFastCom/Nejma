@@ -120,9 +120,9 @@ function history(){
 function message(t){const b=$('res');b.replaceChildren(el('div','item',t));b.style.display='block'}
 
 async function me(){
-  try{const d=await (await api('me')).json();paid=d.paid;
-    $('quota').textContent=paid?'Gérer mon abonnement ('+d.restant+' scans)':d.restant+' scans gratuits ce mois-ci';
-    $('code').textContent=paid?'Garde ce code pour retrouver ton abonnement sur un autre appareil : '+d.code:''}catch(e){}
+  try{const m=await api('me');if(!m.ok)throw 0;const d=await m.json();paid=d.paid;
+    $('quota').textContent=d.test?'Mode test : scans illimités':paid?'Gérer mon abonnement ('+d.restant+' scans)':d.restant+' scans gratuits ce mois-ci';
+    $('code').textContent=paid?'Garde ce code pour retrouver ton abonnement sur un autre appareil : '+d.code:''}catch(e){$('quota').textContent='Service indisponible'}
 }
 async function analyse(make){
   if(busy)return;busy=true;
@@ -135,14 +135,14 @@ async function analyse(make){
     if(res.status===404)return message('Produit introuvable. Photographie la liste des ingrédients.');
     if(res.status===429)return message('Trop d’essais aujourd’hui. Reviens demain.');
     if(res.status===503)return message('L’IA gratuite est saturée. Réessaie dans une minute, ou demain.');
-    if(!res.ok)throw 0;
+    if(!res.ok)throw (await res.json().catch(()=>({}))).detail||'serveur '+res.status;
     const r=await res.json();render(r);
     if(r.verdict!=='illisible'){
       const {suggestions,...keep}=r;hist=[{...keep,at:Date.now()},...hist].slice(0,15);history();
       try{localStorage.setItem('tayyib',JSON.stringify(hist))}catch(e){}
     }
     me();
-  }catch(e){message('L’analyse a échoué. Réessaie avec une photo nette et bien éclairée.')}
+  }catch(e){message('L’analyse a échoué'+(typeof e==='string'?' (code : '+e+')':'')+'. Réessaie.')}
   finally{busy=false;$('load').style.display='none'}
 }
 function reduire(file){return new Promise((ok,ko)=>{
