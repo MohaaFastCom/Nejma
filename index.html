@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tayyib, scanner halal</title>
+<meta name="theme-color" content="#2430a8"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Reem+Kufi:wght@600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f4fb;--card:#fff;--ink:#12143a;--mute:#555878;--line:#d5d7ec;--blue:#2430a8;--saf:#ffb51b;color-scheme:light;--star:polygon(50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%,100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0d24;--card:#171a3d;--ink:#eef0ff;--mute:#a9acd0;--line:#2c3063;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b0d24;--card:#171a3d;--ink:#eef0ff;--mute:#a9acd0;--line:#2c3063;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif}
+h1,h2,h3,.ar,.scan b{font-family:'Reem Kufi',Figtree,sans-serif}
+.hero{background:var(--blue) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='white' stroke-opacity='.13' stroke-width='1.5'><path d='M18 18h36v36H18zM36 10.5L61.5 36 36 61.5 10.5 36zM0 36h10.5M61.5 36H72M36 0v10.5M36 61.5V72'/></svg>");color:#fff;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 30px;border-radius:0 0 50% 50%/0 0 34px 34px}
+.wrap,header{max-width:440px;margin:auto}
+header{display:flex;align-items:center;gap:10px;font-size:30px}
+header i{width:30px;height:30px;background:var(--saf);clip-path:var(--star)}
+h1{margin:0;font-size:32px}
+header .ar{margin-left:auto;color:var(--saf)}
+h2.slogan{font-size:clamp(38px,11vw,52px);line-height:1.02;margin:28px 0 22px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.scan{position:relative;display:grid;place-content:center;width:min(64vw,240px);aspect-ratio:1;margin:auto;color:#12143a;cursor:pointer}
+.scan::before{content:"";position:absolute;inset:0;background:var(--saf);clip-path:var(--star);transition:transform .5s}
+.scan:active::before{transform:rotate(45deg)}
+input:focus-visible+.scan::before{background:#fff}
+.scan b{position:relative;font-size:34px}
+.hint{margin:16px 0 0;font-size:15px}
+.wrap{padding:18px 18px 32px}
+button,.alt,textarea{font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:4px 18px;padding:13px 16px;cursor:pointer}
+.alt{display:block;text-align:center}
+textarea{width:100%;margin-top:10px;font-weight:400;cursor:text}
+#go{width:100%;margin-top:6px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible,input:focus-visible+.alt{outline:3px solid var(--saf);outline-offset:3px}
+#load,#res{display:none;margin:18px 0}
+#load{justify-items:center;gap:14px;font-weight:600}
+#load::before{content:"";width:72px;height:72px;background:var(--saf);clip-path:var(--star);animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.verdict{text-align:center;color:#fff;padding:24px 18px;border-radius:120px 120px 20px 20px}
+.verdict .ar{display:grid;place-content:center;width:132px;height:132px;margin:0 auto 10px;background:#fff;color:#12143a;clip-path:var(--star);font-size:32px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:scale(1.7) rotate(-30deg);opacity:0}}
+.verdict h2{margin:2px 0;font-size:54px;line-height:1.1}
+.verdict p{margin:0}
+.halal{background:#0a7352}.haram{background:#b81d3b}.illisible{background:#4a4d6b}
+.douteux{background:var(--saf);color:#12143a!important}
+.item{background:var(--card);border-radius:4px 18px;padding:14px 16px;margin-top:8px}
+.item p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.tag{float:right;color:#fff;font-size:12px;border-radius:99px;padding:2px 10px}
+h3{font-size:22px;margin:28px 0 10px}
+.h{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-bottom:6px;text-align:left}
+.h .tag{float:none}
+a.src{display:block;margin-top:8px;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+footer{margin-top:28px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.quota{margin-top:12px;background:transparent;color:#fff;border-color:#ffffff80;font-size:14px;padding:8px 14px}
+#pay button{width:100%;margin:6px 0}.note{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<div class="hero">
+<header><i aria-hidden="true"></i><h1>tayyib</h1><span class="ar" lang="ar">طيّب</span></header>
+<h2 class="slogan">Lis avant<br>de goûter.</h2>
+<input type="file" id="cam" accept="image/*" capture="environment">
+<label class="scan" for="cam"><b>Scanner</b></label>
+<p class="hint">Le produit, son code-barres ou ses ingrédients</p>
+<button class="quota" id="quota">5 scans gratuits par mois</button>
+</div>
+<div class="wrap">
+<div id="load" role="status">On identifie et vérifie ton produit…</div>
+<section id="res" aria-live="polite"></section>
+<input type="file" id="gal" accept="image/*">
+<label class="alt" for="gal">Importer une photo</label>
+<textarea id="txt" rows="2" maxlength="499" aria-label="Ingrédients à vérifier" placeholder="Ou tape : Red Bull, E471, gélatine…"></textarea>
+<button id="go">Vérifier</button>
+<section id="pay" hidden><h3>Plus de scans</h3>
+<button class="alt" data-p="50">50 scans par mois : 12,99 €</button>
+<button class="alt" data-p="100">100 scans par mois : 19,80 €</button>
+<p class="note">Renouvelé chaque mois, résiliable à tout moment.</p>
+<textarea id="rc" rows="2" aria-label="Code de récupération" placeholder="Déjà abonné ? Colle ton code de récupération"></textarea>
+<button class="alt" id="restore">Récupérer mon abonnement</button></section>
+<p class="note" id="code"></p>
+<h3>Mes scans</h3>
+<div id="hist"></div>
+<footer>Tayyib analyse les ingrédients avec l’IA Gemini (Google) et peut se tromper. Ce n’est pas une certification halal, et les avis religieux divergent sur certains additifs. En cas de doute, demande à une personne de science ou au fabricant. Données produit : Open Food Facts. Réservé aux 18 ans et plus. <a href="/confidentialite.html" style="color:inherit">Confidentialité</a></footer>
+<div id="reader" hidden></div>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const V={halal:['Halal','Aucun ingrédient interdit repéré','حلال'],douteux:['Douteux','Vérifie avant de goûter','مشبوه'],haram:['Haram','Repose-le en rayon','حرام'],illisible:['Non reconnu','Montre le nom, le code-barres ou les ingrédients','؟']};
+
+let busy=false,hist=[],paid=false;
+try{hist=(JSON.parse(localStorage.getItem('tayyib'))||[]).filter(x=>x.at>Date.now()-180*864e5)}catch(e){}
+const api=(a,body)=>fetch('/api/tayyib?a='+a,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{throw new Error('reseau')});
+const lire=async r=>{try{return await r.json()||{}}catch(e){return{}}};
+const RESEAU='Connexion impossible. Vérifie ton réseau et réessaie.';
+// Pour les réponses sans message du serveur (page d’erreur Vercel, route absente…)
+const SECOURS={404:'Service introuvable (404). Le déploiement est peut-être incomplet.',413:'Photo trop lourde. Essaie une image plus petite.',504:'L’analyse a pris trop de temps. Réessaie.'};
+const erreur=(r,d)=>(typeof d.error==='string'&&d.error)||SECOURS[r.status]||'Erreur du serveur ('+r.status+'). Réessaie dans un instant.';
+function render(r){
+  const k=V[r.verdict]?r.verdict:'illisible',box=$('res'),head=el('div','verdict '+k);
+  head.append(el('small','',r.produit||'Produit scanné'),el('h2','',V[k][0]),el('p','',V[k][1]));
+  const ar=el('div','ar',V[k][2]);ar.lang='ar';head.prepend(ar);
+  box.replaceChildren(head,el('p','',r.raison||''));
+  if(r.certification)box.append(el('p','','Logo repéré : '+r.certification+'. Vérifie qu’il est authentique.'));
+  (Array.isArray(r.alertes)?r.alertes:[]).forEach(a=>{
+    const s=a.statut==='haram'?'haram':'douteux',d=el('div','item');
+    d.append(el('span','tag '+s,V[s][0]),el('b','',a.nom),el('p','',a.pourquoi));box.append(d)});
+  if(r.origine==='web'||r.origine==='memoire')box.append(el('div','item',r.origine==='web'?'Composition trouvée sur le web, pas lue sur ton produit. La recette peut changer selon le pays ou la saveur.':'Composition tirée des connaissances de l’IA, non vérifiée. Photographie la liste pour confirmer.'));
+  if(r.ingredients){const d=el('div','item');d.append(el('b','','Ingrédients analysés'),el('p','',String(r.ingredients)));box.append(d)}
+  (r.sources||[]).forEach(x=>{if(/^https?:\/\//.test(x.url)){const l=el('a','src',x.title||x.url);l.href=x.url;l.target='_blank';l.rel='noopener';box.append(l)}});
+  if(r.suggestions){const f=el('iframe');f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');f.srcdoc='<base target="_blank">'+r.suggestions;f.style.cssText='width:100%;height:64px;border:0;margin-top:12px';box.append(f)}
+  box.style.display='block';box.scrollIntoView({block:'nearest'});
+}
+function history(){
+  $('hist').replaceChildren(...hist.map(r=>{
+    const k=V[r.verdict]?r.verdict:'illisible',b=el('button','h');b.append(el('span','',r.produit||'Produit scanné'),el('span','tag '+k,V[k][0]));
+    b.onclick=()=>render(r);return b}));
+  if(!hist.length)$('hist').append(el('small','','Ton premier scan apparaîtra ici.'));
+}
+function message(t){const b=$('res');b.replaceChildren(el('div','item',t));b.style.display='block';b.scrollIntoView({block:'nearest'})}
+
+async function me(){
+  try{
+    const r=await api('me'),d=await lire(r);
+    if(!r.ok||!Number.isFinite(d.restant))throw 0;
+    paid=d.paid===true;
+    $('quota').textContent=paid?'Gérer mon abonnement ('+d.restant+' scans)':d.restant+' scans gratuits ce mois-ci';
+    $('code').textContent=paid&&d.code?'Garde ce code pour retrouver ton abonnement sur un autre appareil : '+d.code:'';
+  }catch(e){if(!paid)$('quota').textContent='5 scans gratuits par mois'}
+}
+async function analyse(make){
+  if(busy)return;busy=true;
+  $('res').style.display='none';$('pay').hidden=true;$('load').style.display='grid';$('load').scrollIntoView({block:'nearest'});
+  try{
+    let prep;
+    try{prep=await make()}catch(e){return message('Impossible de lire cette image. Essaie une photo JPEG ou PNG.')}
+    const {body,fallback}=prep;
+    let res=await api('scan',body);
+    if(res.status===404&&fallback)res=await api('scan',fallback);
+    const r=await lire(res);
+    if(res.status===402)$('pay').hidden=false;
+    if(!res.ok)return message(erreur(res,r));
+    if(!V[r.verdict])return message('Réponse inattendue du serveur. Réessaie.');
+    render(r);
+    if(r.verdict!=='illisible'){
+      const {suggestions,...keep}=r;hist=[{...keep,at:Date.now()},...hist].slice(0,15);history();
+      try{localStorage.setItem('tayyib',JSON.stringify(hist))}catch(e){}
+    }
+  }catch(e){console.error(e);message(e.message==='reseau'?RESEAU:'Une erreur est survenue dans la page. Recharge-la et réessaie.')}
+  finally{busy=false;$('load').style.display='none';me()}
+}
+function reduire(file){return new Promise((ok,ko)=>{
+  const f=new FileReader();f.onerror=ko;
+  f.onload=()=>{const i=new Image();i.onerror=ko;i.onload=()=>{
+    const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');
+    c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    ok(c.toDataURL('image/jpeg',.8).split(',')[1])};i.src=f.result};
+  f.readAsDataURL(file)})}
+async function fromPhoto(f){
+  const body={image:await reduire(f)};
+  try{const code=await new Html5Qrcode('reader').scanFile(f,false);if(/^\d{8,14}$/.test(code))return{body:{barcode:code},fallback:body}}catch(e){}
+  return{body};
+}
+['cam','gal'].forEach(id=>$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)analyse(()=>fromPhoto(f))});
+$('go').onclick=()=>{const t=$('txt').value.trim();if(t)analyse(async()=>({body:{text:t}}));else $('txt').focus()};
+async function checkout(pack){
+  try{const r=await api('checkout',{pack}),d=await lire(r);if(r.ok&&d.url)location.href=d.url;else message(erreur(r,d))}
+  catch(e){message(RESEAU)}
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>checkout(+b.dataset.p));
+$('quota').onclick=()=>{if(paid)return checkout();$('pay').hidden=!$('pay').hidden;$('pay').scrollIntoView({block:'nearest'})};
+$('restore').onclick=async()=>{
+  try{const r=await api('restore',{code:$('rc').value.trim()});if(r.ok)location.reload();else message(erreur(r,await lire(r)))}
+  catch(e){message(RESEAU)}
+};
+history();me();
+</script>
+</body>
+</html>
